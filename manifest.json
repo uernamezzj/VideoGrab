@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VideoGrab 下载器",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "纯下载全能版：全网视频/音频/字幕嗅探 + YouTube/Facebook/Instagram/TikTok/抖音/X/Vimeo/B站专项解析 + 纯JS秒合流与按需FFmpeg引擎。",
   "minimum_chrome_version": "109",
   "permissions": [

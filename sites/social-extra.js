@@ -150,10 +150,26 @@
       return;
     }
 
-    // 6. Bilibili 字幕 API（/x/player/wbi/v2 或 /x/player/v2）与全清晰度 playurl
+    // 6. Bilibili：字幕 API + 视频详情 view API（SPA 切视频时更新准确封面/标题）+ 全清晰度 playurl（严格校验 bvid 防侧边栏预加载混入）
     if (/bilibili\.(?:com|tv)$/.test(host)) {
+      if (/\/x\/web-interface\/view(?:\?|$)/i.test(url)) {
+        try {
+          const j = JSON.parse(text);
+          const d = j && j.data;
+          if (d && d.bvid) {
+            let pic = d.pic || '';
+            if (pic.startsWith('//')) pic = 'https:' + pic;
+            if (pic.startsWith('http://')) pic = 'https://' + pic.slice(7);
+            biliViewCache[d.bvid.toLowerCase()] = { title: d.title || '', pic, dur: d.duration || 0, bvid: d.bvid };
+          }
+        } catch {}
+        return;
+      }
       if (/\/x\/player\/(?:wbi\/)?v2\?/i.test(url)) {
         try {
+          const reqBvid = biliBvidFromUrl(url);
+          const pageBvid = biliPageBvid();
+          if (reqBvid && pageBvid && reqBvid !== pageBvid) return;
           const j = JSON.parse(text);
           const subs = j && j.data && j.data.subtitle && j.data.subtitle.subtitles;
           if (Array.isArray(subs) && subs.length) {
@@ -170,7 +186,13 @@
         return;
       }
       if (/\/(?:x\/player\/(?:wbi\/)?playurl|pgc\/player\/web\/(?:v2\/)?playurl)\?/i.test(url)) {
-        try { emitBiliPlayinfo(JSON.parse(text)); } catch {}
+        try {
+          const reqBvid = biliBvidFromUrl(url);
+          const pageBvid = biliPageBvid();
+          // 关键：忽略侧边栏悬停预览 / “接下来播放” 预加载的其它视频 playurl，防止串台！
+          if (reqBvid && pageBvid && reqBvid !== pageBvid) return;
+          emitBiliPlayinfo(JSON.parse(text));
+        } catch {}
         return;
       }
     }
@@ -188,20 +210,41 @@
     }
   }
 
-  // B站：直接从 window.__playinfo__ / playurl 接口提取全清晰度（含官方封面、时长与一键含音合流配对），永不丢失！
+  // B站：直接从 window.__playinfo__ / playurl 接口提取当前视频全清晰度（严格校验 bvid，杜绝侧边栏串台与 SPA 旧封面）
   const BILI_QN = { 127: '8K', 126: '杜比视界', 125: 'HDR', 120: '4K', 116: '1080P60', 112: '1080P+', 80: '1080P', 74: '720P60', 64: '720P', 32: '480P', 16: '360P' };
   const BILI_CODEC = { 7: 'H264', 12: 'HEVC', 13: 'AV1' };
+  const biliViewCache = {};
+  function biliPageBvid() {
+    const m = /\/video\/(BV[A-Za-z0-9]+)/i.exec(location.pathname);
+    return m ? m[1].toLowerCase() : '';
+  }
+  function biliBvidFromUrl(rawUrl) {
+    try {
+      const b = new URL(rawUrl, location.href).searchParams.get('bvid');
+      return b ? b.toLowerCase() : '';
+    } catch { return ''; }
+  }
   function biliMeta() {
+    const pageBvid = biliPageBvid();
+    if (pageBvid && biliViewCache[pageBvid]) return biliViewCache[pageBvid];
     const st = window.__INITIAL_STATE__ || {};
-    const vd = st.videoData || (st.epInfo && { title: st.epInfo.longTitle || st.epInfo.title, pic: st.epInfo.cover, duration: st.epInfo.duration }) || {};
-    let pic = vd.pic || '';
-    if (!pic) {
+    const vd = st.videoData || (st.epInfo && { title: st.epInfo.longTitle || st.epInfo.title, pic: st.epInfo.cover, duration: st.epInfo.duration, bvid: st.epInfo.bvid }) || {};
+    const initBvid = String(vd.bvid || '').toLowerCase();
+    // 只有当 __INITIAL_STATE__ 的 bvid 与当前地址栏一致时才信任其封面，避免 SPA 切视频后沿用上一个视频的旧封面
+    const stateMatches = !pageBvid || !initBvid || initBvid === pageBvid;
+    let pic = stateMatches ? (vd.pic || '') : '';
+    if (!pic && stateMatches) {
       const og = document.querySelector('meta[property="og:image"]');
       if (og && og.content) pic = og.content;
     }
     if (pic && pic.startsWith('//')) pic = 'https:' + pic;
     if (pic && pic.startsWith('http://')) pic = 'https://' + pic.slice(7);
-    return { title: vd.title || document.title || '', pic, dur: vd.duration || 0, bvid: vd.bvid || location.pathname };
+    return {
+      title: (stateMatches && vd.title) || document.title || '',
+      pic,
+      dur: (stateMatches && vd.duration) || 0,
+      bvid: pageBvid || initBvid || location.pathname,
+    };
   }
   function emitBiliPlayinfo(info, force = false) {
     const data = info && (info.data || info.result || info);
