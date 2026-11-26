@@ -1,0 +1,94 @@
+{
+  "manifest_version": 3,
+  "name": "VideoGrab 下载器",
+  "version": "2.0.4",
+  "description": "纯下载全能版：全网视频/音频/字幕嗅探 + YouTube/Facebook/Instagram/TikTok/抖音/X/Vimeo/B站专项解析 + 纯JS秒合流与按需FFmpeg引擎。",
+  "minimum_chrome_version": "109",
+  "permissions": [
+    "webRequest",
+    "downloads",
+    "storage",
+    "tabs",
+    "scripting",
+    "offscreen",
+    "declarativeNetRequest",
+    "cookies"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self' 'wasm-unsafe-eval';"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["yt-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://*.facebook.com/*", "*://*.fb.watch/*"],
+      "js": ["sites/facebook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["sites/instagram.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://*.tiktok.com/*", "*://*.douyin.com/*"],
+      "js": ["sites/tiktok.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.vimeo.com/*",
+        "*://player.vimeo.com/*",
+        "*://*.dailymotion.com/*",
+        "*://*.twitch.tv/*",
+        "*://*.soundcloud.com/*",
+        "*://*.bilibili.com/*",
+        "*://*.bilibili.tv/*",
+        "*://*.naver.com/*"
+      ],
+      "js": ["sites/social-extra.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.facebook.com/*",
+        "*://*.fb.watch/*",
+        "*://*.instagram.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.douyin.com/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.vimeo.com/*",
+        "*://player.vimeo.com/*",
+        "*://*.dailymotion.com/*",
+        "*://*.twitch.tv/*",
+        "*://*.soundcloud.com/*",
+        "*://*.bilibili.com/*",
+        "*://*.bilibili.tv/*",
+        "*://*.naver.com/*"
+      ],
+      "js": ["sites/bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VideoGrab",
+    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

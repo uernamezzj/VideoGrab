@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <b>VideoGrab</b>
+  <span class="sp"></span>
+  <button id="rescan" title="重新扫描页面">扫描</button>
+  <button id="settingsBtn" title="设置">设置</button>
+</header>
+
+<section id="settings" hidden>
+  <label>HLS清晰度
+    <select id="quality">
+      <option value="best">最高</option>
+      <option value="1080">≤1080p</option>
+      <option value="720">≤720p</option>
+      <option value="480">≤480p</option>
+      <option value="lowest">最低</option>
+    </select>
+  </label>
+  <label>并发数
+    <select id="concurrency">
+      <option>4</option><option>8</option><option>16</option><option>32</option>
+    </select>
+  </label>
+</section>
+
+<section id="tasksWrap" hidden>
+  <h4>下载任务 <span id="taskCount"></span> <button id="clear" class="mini">清除已完成</button></h4>
+  <div id="tasks" class="list scroll-tasks"></div>
+</section>
+
+<h4>当前页面资源 <span id="count"></span> <button id="clearItems" class="mini">清空列表</button></h4>
+<div id="filters" class="filters">
+  <button class="tab active" data-f="all">全部</button>
+  <button class="tab" data-f="video">视频</button>
+  <button class="tab" data-f="audio">音频</button>
+  <button class="tab" data-f="subtitle">字幕</button>
+</div>
+<div id="mergeBox"></div>
+<div id="items" class="list scroll-items"></div>
+
+<div id="previewModal" hidden>
+  <div class="pv-box">
+    <div class="pv-head"><span id="pvTitle"></span><button id="pvClose" class="mini">关闭</button></div>
+    <div id="pvBody"></div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

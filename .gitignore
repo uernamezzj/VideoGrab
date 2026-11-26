@@ -1,0 +1,11 @@
+# Large WASM binary (download via `node scripts/fetch-ffmpeg.mjs` or use prebuilt ZIP in GitHub Releases)
+lib/ffmpeg/core.wasm
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.zip
+__pycache__/
+node_modules/
